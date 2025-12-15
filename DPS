@@ -1,0 +1,42 @@
+server.js
+const express = require("express");
+const fetch = require("node-fetch");
+const app = express();
+
+app.use(express.json());
+
+app.post("/send", async (req, res) => {
+  const { token, phoneId, to, message } = req.body;
+
+  const response = await fetch(
+    `https://graph.facebook.com/v20.0/${phoneId}/messages`,
+    {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to,
+        type: "text",
+        text: { body: message }
+      })
+    }
+  );
+
+  const data = await response.json();
+  res.json(data);
+});
+
+app.listen(3000, () => console.log("Server running"));
+package.json
+{
+  "name": "whatsapp-backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "dependencies": {
+    "express": "^4.18.2",
+    "node-fetch": "^2.6.7"
+  }
+}
